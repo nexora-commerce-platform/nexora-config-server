@@ -1,0 +1,256 @@
+Spring Initializr settings:
+
+Spring Boot 3
+
+Java 17
+
+Dependencies:
+
+Spring Web
+
+Eureka Client
+
+Config Server
+
+Main class:
+
+@SpringBootApplication
+@EnableConfigServer
+public class NexoraConfigServerApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(NexoraConfigServerApplication.class, args);
+    }
+}
+
+application.yml:
+
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/YOUR_USERNAME/nexora-config-repo
+          default-label: main
+          clone-on-start: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+🧠 Before You Create It
+
+Answer me:
+
+Where should configuration live?
+
+A) Inside each service repo
+B) In a separate Git repository
+
+And why?
+
+Think like production engineer. 🚀
+
+
+
+🧠 Why Config Must Be in a Separate Git Repository
+
+You said:
+
+centralized controlling and preventing duplication
+
+Correct. Now let’s expand that to production-grade reasoning.
+
+1️⃣ Separation of Concerns (Code vs Configuration)
+
+Microservices principle:
+
+Build once, deploy many times.
+
+If configuration lives inside service repo:
+
+You must rebuild the jar to change DB URL
+
+You must redeploy to change feature flag
+
+You mix infrastructure with business logic
+
+With Config Server:
+
+Same jar
+
+Different configuration per environment
+
+No rebuild required
+
+This is 12-Factor App principle.
+
+2️⃣ Environment Management
+
+You will have:
+
+dev
+
+staging
+
+prod
+
+With Git-based config:
+
+auth-service-dev.yml
+auth-service-prod.yml
+order-service-dev.yml
+
+Each environment has isolated config.
+
+Without this?
+Chaos.
+
+3️⃣ Centralized Governance
+
+Imagine:
+
+12 microservices
+
+3 environments
+
+5 developers
+
+Without centralized config:
+
+Someone changes DB pool size in one service
+
+Someone forgets in another
+
+Production behaves inconsistently
+
+Central Git config = single source of truth.
+
+4️⃣ Security & Secrets Strategy
+
+In production:
+
+Git config repo usually encrypted
+
+Secrets managed via Vault
+
+Or Git encrypted with Jasypt
+
+Config server supports:
+
+Encryption endpoints
+
+Secret management
+
+You cannot scale securely without centralized config.
+
+5️⃣ Dynamic Refresh
+
+With Spring Cloud:
+
+You can:
+
+POST /actuator/refresh
+
+And reload configuration at runtime.
+
+No restart required.
+
+That’s operational maturity.
+
+🔥 Architecture Insight
+
+Your system now looks like:
+
+           Git Repo (Configs)
+                   ↓
+           Config Server (8888)
+                   ↓
+         Microservices fetch config
+                   ↓
+         Register to Eureka (8761)
+
+This is the backbone of Spring Cloud architecture.
+
+🚀 Now Let’s Do It Properly
+Step 1 — Create Config Repository
+
+Create new GitHub repo:
+
+nexora-config-repo
+
+Inside it create:
+
+auth-service.yml
+user-service.yml
+product-service.yml
+gateway-service.yml
+
+For now, just put:
+
+example:
+  property: Hello from Config Server
+
+Commit it.
+
+Step 2 — Configure Config Server
+
+In application.yml of config server:
+
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/YOUR_USERNAME/nexora-config-repo
+          clone-on-start: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+🧠 Important Engineering Question
+
+Should Config Server register to Eureka?
+
+Answer:
+Yes.
+
+Because:
+Other services must discover it dynamically.
+
+Now you see service discovery dependency graph forming.
+
+🎯 Your Task
+
+Create config repo
+
+Create config server
+
+Run config server
+
+Go to:
+
+http://localhost:8888/auth-service/default
+
+If configured correctly, you’ll see JSON config response.
+
+Once that works, next step is:
+
+🔥 Make Config Server itself register to Eureka
+🔥 Then build Gateway
+🔥 Then wire full infrastructure together
+
+We’re building real cloud architecture now.
